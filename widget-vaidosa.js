@@ -979,6 +979,26 @@ setInterval(function(){var el=document.getElementById('q-step-error');if(!el)ret
             console.log('[PL] Produto que nao e roupa — provador nao aparece aqui.');
             return;
         }
+        // --- PRECO SEM PROVADOR (22/12/2026, Lucas): pecas nestes valores nao mostram o provador ---
+        if ((function () {
+            var SEM_PROVADOR = [10.99, 15.99];
+            var p = null;
+            try {
+                document.querySelectorAll('script[type="application/ld+json"]').forEach(function (e) {
+                    if (p) return;
+                    try { var j = JSON.parse(e.textContent); if (j['@type'] === 'Product' && j.offers) p = parseFloat(j.offers.price || j.offers.lowPrice) || null; } catch (_) {}
+                });
+                if (!p) {
+                    var el = document.querySelector('.product-action-price .product-price-final, .product-action-price');
+                    var m = el && el.textContent.match(/R\$\s*([\d.]+,\d{2})/);
+                    if (m) p = parseFloat(m[1].replace(/\./g, '').replace(',', '.'));
+                }
+            } catch (_) {}
+            return p !== null && SEM_PROVADOR.some(function (v) { return Math.abs(v - p) < 0.005; });
+        })()) {
+            console.log('[PL] Produto neste preco nao tem provador.');
+            return;
+        }
         // --- LENTE NAO PROVA (28/10/2026, Lucas): produto que É a lente (lente de grau, par de lentes,
         // lente de contato, kit lente...) não mostra o provador. Óculos/armação "com lente X" e clip-on seguem normais.
         // Olha o nome (h1/og:title) e o slug da URL — tem loja cujo título não diz "lente" mas o slug diz.
