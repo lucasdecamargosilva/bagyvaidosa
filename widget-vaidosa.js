@@ -1983,6 +1983,12 @@ setInterval(function(){var el=document.getElementById('q-step-error');if(!el)ret
             const prodImg = selectedProductImgUrl || (document.querySelector('meta[property="og:image"]')?.content || '');
             const prodName = document.querySelector('h1.product__title,.product-single__title,h1')?.innerText || document.title;
 
+            // guarda a foto da peca para o carrossel das automacoes (22/12/2026); nunca atrapalha a prova
+            try {
+                const _og = document.querySelector('meta[property="og:image"]')?.content || '';
+                if (_og) fetch('https://n8n.segredosdodrop.com/webhook/vaidosa-foto-produto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ url: location.origin + location.pathname, imagem: _og }) }).catch(() => {});
+            } catch (_) {}
+
             uploadStep.style.display = 'none';
             document.getElementById('q-loading-box').style.display = 'flex';
             startLoadingProgress();
