@@ -1701,7 +1701,8 @@ setInterval(function(){var el=document.getElementById('q-step-error');if(!el)ret
                 });
                 const d = await r.json();
                 const used = Math.max(d.phone_count || 0, d.ip_count || 0, d.count || 0);
-                const restantes = Math.max(0, 3 - used);
+                const restantes = (typeof d.restantes === 'number') ? d.restantes : (typeof d.limit === 'number' && d.limit > 0 ? Math.max(0, d.limit - used) : null);   // limite vem do painel da loja
+                if (restantes === null) { _els.forEach(el => { el.textContent = ''; el.classList.remove('is-warn'); }); return; }
                 if (restantes > 0) {
                     const _txt = restantes + (restantes === 1 ? ' prova restante hoje' : ' provas restantes hoje');
                     _els.forEach(el => { el.textContent = _txt; el.classList.remove('is-warn'); });
